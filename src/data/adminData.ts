@@ -962,6 +962,7 @@ export const initialAdminRoles: AdminRole[] = [
       "Cash Flow",
       "Customers",
       "Settings",
+      "Roles & Permissions",
     ],
     permissions: {
       canViewInventory: true,
@@ -1078,5 +1079,145 @@ export const initialAdminRoles: AdminRole[] = [
       canManageCustomers: true,
       canAccessSettings: false,
     },
+  },
+];
+
+// =========================================================================
+// STAFF ASSIGNMENTS & RBAC AUDIT TRAIL
+// =========================================================================
+export interface StaffMember {
+  id: string;
+  name: string;
+  email: string;
+  department: string;
+  roleKey: AdminRoleKey;
+  twoFactorEnabled: boolean;
+  lastLogin: string;
+  status: "Active" | "Pending Invite" | "Suspended";
+  avatarBg: string;
+  initials: string;
+}
+
+export const initialStaffMembers: StaffMember[] = [
+  {
+    id: "staff-1",
+    name: "Khun Phan",
+    email: "khun.phan@enjoymart.com",
+    department: "Executive & System Admin",
+    roleKey: "super_admin",
+    twoFactorEnabled: true,
+    lastLogin: "Active Now",
+    status: "Active",
+    avatarBg: "bg-slate-900 text-white",
+    initials: "KP",
+  },
+  {
+    id: "staff-2",
+    name: "Sokha Rith",
+    email: "sokha.rith@enjoymart.com",
+    department: "Inventory & Fulfillment",
+    roleKey: "inventory_manager",
+    twoFactorEnabled: true,
+    lastLogin: "2 hours ago",
+    status: "Active",
+    avatarBg: "bg-blue-600 text-white",
+    initials: "SR",
+  },
+  {
+    id: "staff-3",
+    name: "Vannak Touch",
+    email: "vannak.touch@enjoymart.com",
+    department: "Logistics & Global Freight",
+    roleKey: "logistics_officer",
+    twoFactorEnabled: true,
+    lastLogin: "35 mins ago",
+    status: "Active",
+    avatarBg: "bg-amber-600 text-white",
+    initials: "VT",
+  },
+  {
+    id: "staff-4",
+    name: "Chhaya Ly",
+    email: "chhaya.ly@enjoymart.com",
+    department: "Finance & Accounting",
+    roleKey: "financial_auditor",
+    twoFactorEnabled: true,
+    lastLogin: "Yesterday, 16:45",
+    status: "Active",
+    avatarBg: "bg-emerald-600 text-white",
+    initials: "CL",
+  },
+  {
+    id: "staff-5",
+    name: "Dara Bopha",
+    email: "dara.bopha@enjoymart.com",
+    department: "Customer Care & CRM",
+    roleKey: "support_agent",
+    twoFactorEnabled: false,
+    lastLogin: "4 hours ago",
+    status: "Active",
+    avatarBg: "bg-purple-600 text-white",
+    initials: "DB",
+  },
+  {
+    id: "staff-6",
+    name: "Kimleng San",
+    email: "kimleng.san@enjoymart.com",
+    department: "Warehouse Hub B",
+    roleKey: "inventory_manager",
+    twoFactorEnabled: false,
+    lastLogin: "3 days ago",
+    status: "Active",
+    avatarBg: "bg-indigo-600 text-white",
+    initials: "KS",
+  },
+];
+
+export interface RbacAuditLog {
+  id: string;
+  timestamp: string;
+  actor: string;
+  action: string;
+  targetRole: string;
+  ipAddress: string;
+  status: "Success" | "Flagged";
+}
+
+export const initialRbacAuditLogs: RbacAuditLog[] = [
+  {
+    id: "log-1",
+    timestamp: "Nov 29, 2026 20:30",
+    actor: "Khun Phan (Super Admin)",
+    action: "Updated Stock Manager permission: Enabled Restock PO approval",
+    targetRole: "Warehouse & Stock Manager",
+    ipAddress: "119.15.184.22 (Phnom Penh)",
+    status: "Success",
+  },
+  {
+    id: "log-2",
+    timestamp: "Nov 29, 2026 19:15",
+    actor: "Khun Phan (Super Admin)",
+    action: "Assigned role 'Logistics Lead' to Vannak Touch",
+    targetRole: "Logistics & Fleet Lead",
+    ipAddress: "119.15.184.22 (Phnom Penh)",
+    status: "Success",
+  },
+  {
+    id: "log-3",
+    timestamp: "Nov 28, 2026 14:02",
+    actor: "System Sentinel",
+    action: "Enforced Mandatory 2FA for Financial Auditor session",
+    targetRole: "Financial Auditor & CFO",
+    ipAddress: "103.216.50.8 (Sen Sok)",
+    status: "Success",
+  },
+  {
+    id: "log-4",
+    timestamp: "Nov 27, 2026 11:20",
+    actor: "Khun Phan (Super Admin)",
+    action: "Revoked Settings & Billing access from Support Agent",
+    targetRole: "Customer Support Specialist",
+    ipAddress: "119.15.184.22 (Phnom Penh)",
+    status: "Success",
   },
 ];

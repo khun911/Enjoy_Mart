@@ -44,6 +44,7 @@ import ReportsTab from "./tabs/ReportsTab";
 import CashFlowTab from "./tabs/CashFlowTab";
 import CustomersTab from "./tabs/CustomersTab";
 import SettingsTab from "./tabs/SettingsTab";
+import RolesPermissionsTab from "./tabs/RolesPermissionsTab";
 import {
   PurchaseOrder,
   AdminRoleKey,
@@ -372,6 +373,12 @@ export default function AdminDashboard({ onClose, isModal = false }: AdminDashbo
                 category: "COMMERCE & CLIENTS",
                 items: [
                   { name: "Customers", icon: UserCheck, badge: "8" },
+                ],
+              },
+              {
+                category: "SECURITY & ACCESS",
+                items: [
+                  { name: "Roles & Permissions", icon: ShieldCheck, badge: "RBAC" },
                 ],
               },
             ]
@@ -1294,6 +1301,11 @@ export default function AdminDashboard({ onClose, isModal = false }: AdminDashbo
              TAB: STORE SETTINGS & ERP CONFIGURATION
              ========================================================================= */}
           {activeTab === "Settings" && <SettingsTab />}
+
+          {/* =========================================================================
+             TAB: ROLES & PERMISSIONS WATCHTOWER
+             ========================================================================= */}
+          {activeTab === "Roles & Permissions" && <RolesPermissionsTab />}
         </div>
       </main>
 
