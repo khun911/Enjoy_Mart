@@ -14,18 +14,26 @@ import ContactModal from "@/components/layout/ContactModal";
 import Hero from "@/components/home/Hero";
 import TrustBadges from "@/components/home/TrustBadges";
 import DealsSection from "@/components/home/DealsSection";
+import PromoBanners from "@/components/home/PromoBanners";
 import ShopByCategory from "@/components/home/ShopByCategory";
 import BestSellers from "@/components/home/BestSellers";
+import BrandPartners from "@/components/home/BrandPartners";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
+import CustomerReviewsSection from "@/components/home/CustomerReviewsSection";
+import NewsletterSection from "@/components/home/NewsletterSection";
+import ProductQuickViewModal from "@/components/home/ProductQuickViewModal";
+
+import { Product } from "@/types";
 
 export default function Home() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("electronics");
   const [activeNavTab, setActiveNavTab] = useState("Home");
 
-  // Modals
+  // Modals & Quick View
   const [isOrdersModalOpen, setIsOrdersModalOpen] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
   const handleOpenOrders = () => {
     setActiveNavTab("Track Order");
@@ -58,9 +66,9 @@ export default function Home() {
         onOpenContact={handleOpenContact}
       />
 
-      {/* Main Content Area: Edge-to-Edge 100% Full Width & Viewport-Matched Height */}
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 space-y-10 sm:space-y-14">
-        {/* Top Hero Row with Sidebar - Matches 100% Screen Height */}
+      {/* Main Content Area: Edge-to-Edge 100% Full Width & Viewport-Matched Spacing */}
+      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 space-y-12 sm:space-y-16">
+        {/* 1. Top Hero Row with Sidebar - Matches 100% Screen Height */}
         <section className="flex flex-col lg:flex-row items-stretch gap-6 w-full lg:min-h-[calc(100vh-215px)]">
           {/* Left Category Sidebar */}
           <div
@@ -81,23 +89,36 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Trust Badges */}
+        {/* 2. Trust Badges */}
         <TrustBadges />
 
-        {/* Daily Flash Deals Section (Anchored to 'Deals') */}
+        {/* 3. Daily Flash Deals Section (Anchored to 'Deals') */}
         <DealsSection />
 
-        {/* Shop by Category */}
+        {/* 4. Feature Promotional Mid-Page Banner Grid */}
+        <PromoBanners />
+
+        {/* 5. Shop by Category Carousel */}
         <ShopByCategory />
 
-        {/* Best Sellers Section (Anchored to 'Best Sellers') */}
-        <BestSellers />
+        {/* 6. Best Sellers Section (Anchored to 'Best Sellers') */}
+        <BestSellers onQuickView={(prod) => setQuickViewProduct(prod)} />
 
-        {/* Featured Products / Shop Catalog (Anchored to 'Shop' & 'New Arrivals') */}
+        {/* 7. Official Brand Partners Strip */}
+        <BrandPartners />
+
+        {/* 8. Comprehensive Featured Products Catalog with Filters & Sort */}
         <FeaturedProducts
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
+          onQuickView={(prod) => setQuickViewProduct(prod)}
         />
+
+        {/* 9. Verified Customer Reviews & Community Social Proof */}
+        <CustomerReviewsSection />
+
+        {/* 10. VIP Club Newsletter Section */}
+        <NewsletterSection />
       </main>
 
       {/* Footer */}
@@ -118,6 +139,12 @@ export default function Home() {
           setIsContactModalOpen(false);
           setActiveNavTab("Home");
         }}
+      />
+
+      {/* Global Product Quick View Modal */}
+      <ProductQuickViewModal
+        product={quickViewProduct}
+        onClose={() => setQuickViewProduct(null)}
       />
     </div>
   );

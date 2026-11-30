@@ -10,6 +10,11 @@ export interface Product {
   reviews?: number;
   isBestSeller?: boolean;
   isFeatured?: boolean;
+  badge?: string;
+  brand?: string;
+  salesCount?: string;
+  inStock?: boolean;
+  features?: string[];
 }
 
 export interface Category {
