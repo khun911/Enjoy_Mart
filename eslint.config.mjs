@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The API is a separate CommonJS Node project.
+    "back-end/**",
   ]),
 ]);
 

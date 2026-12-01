@@ -1,19 +1,29 @@
 "use client";
 
 import React, { useState } from "react";
+import { apiFetch } from "@/lib/api";
 import { Mail, CheckCircle2, Sparkles, Shield, Gift, ArrowRight } from "lucide-react";
 
 export default function NewsletterSection() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setTimeout(() => {
-      setEmail("");
-    }, 4000);
+    if (!email.trim() || isSending) return;
+    setIsSending(true);
+    setError("");
+    try {
+      await apiFetch("/newsletter", { body: { email } });
+      setSubscribed(true);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -41,7 +51,7 @@ export default function NewsletterSection() {
             <div className="p-4 bg-emerald-500/20 border border-emerald-400/40 rounded-2xl flex items-center gap-3 text-emerald-200 text-xs sm:text-sm font-bold animate-in fade-in duration-200">
               <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
               <span>
-                Welcome to the VIP Club! Your $15 discount code has been sent to your inbox.
+                Welcome to the VIP Club! Your email is on the list.
               </span>
             </div>
           ) : (
@@ -63,12 +73,19 @@ export default function NewsletterSection() {
 
               <button
                 type="submit"
+                disabled={isSending}
                 className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold rounded-2xl transition shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 cursor-pointer shrink-0"
               >
-                <span>Claim $15 Off</span>
+                <span>{isSending ? "Sending..." : "Claim $15 Off"}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
+          )}
+
+          {error && (
+            <p role="alert" className="text-xs font-bold text-rose-300">
+              {error}
+            </p>
           )}
 
           {/* Trust bullets */}

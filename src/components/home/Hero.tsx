@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -57,7 +57,18 @@ const slides = [
 export default function Hero() {
   const { t } = useLanguage();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const slide = slides[activeSlide];
+
+  // Auto-advance, unless the visitor is reading or prefers reduced motion.
+  useEffect(() => {
+    if (isPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setTimeout(
+      () => setActiveSlide((prev) => (prev + 1) % slides.length),
+      6000
+    );
+    return () => clearTimeout(timer);
+  }, [activeSlide, isPaused]);
 
   const nextSlide = () => {
     setActiveSlide((prev) => (prev + 1) % slides.length);
@@ -68,7 +79,12 @@ export default function Hero() {
   };
 
   return (
-    <div className="flex-1 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl p-6 sm:p-8 lg:p-10 relative overflow-hidden border border-slate-700/80 shadow-md flex flex-col justify-between h-full min-h-[480px]">
+    <div
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
+      className="flex-1 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl p-6 sm:p-8 lg:p-10 relative overflow-hidden border border-slate-700/80 shadow-md flex flex-col justify-between h-full min-h-[480px]">
       {/* Background Decorative Grid */}
       <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
 
@@ -127,7 +143,7 @@ export default function Hero() {
               className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs border border-white/20 transition-all cursor-pointer"
             >
               <Award className="w-3.5 h-3.5 text-amber-400" />
-              <span>Official Warranty Info</span>
+              <span>View Today&apos;s Deals</span>
             </Link>
           </div>
         </div>

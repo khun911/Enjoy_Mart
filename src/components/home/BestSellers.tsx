@@ -8,7 +8,8 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useIsClient } from "@/hooks/useIsClient";
-import { bestSellerProducts } from "@/data/products";
+import { bestSellerProducts as localProducts } from "@/data/products";
+import { useApiData } from "@/hooks/useApiData";
 import { Product } from "@/types";
 
 interface BestSellersProps {
@@ -20,6 +21,10 @@ export default function BestSellers({ onQuickView }: BestSellersProps) {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const isClient = useIsClient();
+  const bestSellerProducts = useApiData(
+    "/products?collection=bestSellers&limit=10",
+    localProducts
+  );
 
   return (
     <section id="best-sellers" className="w-full space-y-5 scroll-mt-24">
@@ -105,7 +110,7 @@ export default function BestSellers({ onQuickView }: BestSellersProps) {
                       e.preventDefault();
                       onQuickView(product);
                     }}
-                    className="w-7 h-7 rounded-full bg-white/90 text-gray-500 hover:text-blue-600 hover:scale-110 transition-all shadow-xs flex items-center justify-center cursor-pointer opacity-0 group-hover:opacity-100"
+                    className="w-7 h-7 rounded-full bg-white/90 text-gray-500 hover:text-blue-600 hover:scale-110 transition-all shadow-xs flex items-center justify-center cursor-pointer lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100"
                     title="Quick preview"
                   >
                     <Eye className="w-3.5 h-3.5" />

@@ -3,36 +3,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { WishlistItem } from "@/types";
 
-const defaultWishlistItems: WishlistItem[] = [
-  {
-    id: "fp-1",
-    name: "MacBook Air M3 15-inch",
-    price: 1299,
-    category: "Electronics",
-    image:
-      "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=400&q=80",
-    rating: 5,
-  },
-  {
-    id: "fp-6",
-    name: "Classic Leather Biker Jacket",
-    price: 199,
-    category: "Fashion",
-    image:
-      "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=400&q=80",
-    rating: 5,
-  },
-  {
-    id: "bs-2",
-    name: "Smart Fitness Watch",
-    price: 49.99,
-    category: "Electronics",
-    image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80",
-    rating: 5,
-  },
-];
-
 interface WishlistContextType {
   wishlist: WishlistItem[];
   addToWishlist: (item: WishlistItem) => void;
@@ -48,7 +18,7 @@ interface WishlistContextType {
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
-  const [wishlist, setWishlist] = useState<WishlistItem[]>(defaultWishlistItems);
+  const [wishlist, setWishlist] = useState<WishlistItem[]>([]);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
 
   // Hydration-safe initial load from localStorage
@@ -57,7 +27,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem("enjoy_mart_wishlist");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           setTimeout(() => setWishlist(parsed), 0);
         }
       }

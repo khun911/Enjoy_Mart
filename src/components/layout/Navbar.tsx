@@ -131,7 +131,8 @@ export default function Navbar() {
     ? allSearchableProducts.filter(
         (p) =>
           p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.category.toLowerCase().includes(searchQuery.toLowerCase())
+          p.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.brand?.toLowerCase().includes(searchQuery.toLowerCase())
       )
     : [];
 
@@ -775,6 +776,37 @@ export default function Navbar() {
             />
             <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
           </div>
+          {searchQuery.trim() !== "" && (
+            <ul className="mt-2 max-h-72 overflow-y-auto rounded-2xl border border-gray-100 bg-white shadow-xl divide-y divide-gray-50">
+              {filteredProducts.length === 0 && (
+                <li className="p-4 text-center text-xs text-gray-500">No products found</li>
+              )}
+              {filteredProducts.map((product) => (
+                <li key={product.id} className="flex items-center justify-between gap-3 p-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-gray-900">{product.name}</p>
+                    <p className="text-[11px] font-bold text-gray-500">${product.price.toFixed(2)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addToCart({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        image: product.image,
+                        category: product.category,
+                      });
+                      setSearchQuery("");
+                    }}
+                    className="shrink-0 rounded-lg bg-blue-600 px-3 py-1.5 text-[11px] font-bold text-white cursor-pointer"
+                  >
+                    Add
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* Toast Notification Floating Banner */}

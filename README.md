@@ -2,7 +2,13 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Start the API first (see [back-end/README.md](back-end/README.md)):
+
+```bash
+cd back-end && npm install && npm run dev
+```
+
+Then, in a second terminal at the project root, run the website:
 
 ```bash
 npm run dev

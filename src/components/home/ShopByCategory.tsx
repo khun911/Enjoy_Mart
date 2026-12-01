@@ -60,6 +60,7 @@ export default function ShopByCategory() {
                   src={cat.image}
                   alt={cat.name}
                   fill
+                  sizes="96px"
                   className="object-contain p-1 group-hover/card:scale-105 transition-transform duration-300"
                 />
               </div>

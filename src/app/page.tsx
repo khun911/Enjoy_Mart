@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 // Layout Components
 import TopBar from "@/components/layout/TopBar";
 import Navbar from "@/components/layout/Navbar";
@@ -26,7 +27,11 @@ import ProductQuickViewModal from "@/components/home/ProductQuickViewModal";
 import { Product } from "@/types";
 
 export default function Home() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  // Desktop shows the category sidebar by default; phones start with it closed.
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const isSidebarOpen = isDesktop ? isDesktopSidebarOpen : isMobileSidebarOpen;
   const [selectedCategory, setSelectedCategory] = useState("electronics");
   const [activeNavTab, setActiveNavTab] = useState("Home");
 
@@ -34,6 +39,26 @@ export default function Home() {
   const [isOrdersModalOpen, setIsOrdersModalOpen] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+
+  const toggleSidebar = () => {
+    if (isDesktop) setIsDesktopSidebarOpen((open) => !open);
+    else setIsMobileSidebarOpen((open) => !open);
+  };
+
+  const showCategory = (categoryId: string) => {
+    setSelectedCategory(categoryId);
+    setIsMobileSidebarOpen(false);
+    document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // Category links (#category-fashion, #categories) filter the product grid.
+  const handleCategoryLink = (event: React.MouseEvent) => {
+    const link = (event.target as HTMLElement).closest('a[href^="#categor"]');
+    if (!link) return;
+    event.preventDefault();
+    const href = link.getAttribute("href") ?? "";
+    showCategory(href.startsWith("#category-") ? href.slice("#category-".length) : "all");
+  };
 
   const handleOpenOrders = () => {
     setActiveNavTab("Track Order");
@@ -59,7 +84,7 @@ export default function Home() {
       {/* Categories Navigation Bar with Live Interactive Responses */}
       <CategoryNav
         isSidebarOpen={isSidebarOpen}
-        toggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+        toggleSidebar={toggleSidebar}
         activeNavTab={activeNavTab}
         onSelectNavTab={setActiveNavTab}
         onOpenOrders={handleOpenOrders}
@@ -67,19 +92,20 @@ export default function Home() {
       />
 
       {/* Main Content Area: Edge-to-Edge 100% Full Width & Viewport-Matched Spacing */}
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 space-y-12 sm:space-y-16">
+      <main
+        onClickCapture={handleCategoryLink}
+        className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 space-y-12 sm:space-y-16">
         {/* 1. Top Hero Row with Sidebar - Matches 100% Screen Height */}
         <section className="flex flex-col lg:flex-row items-stretch gap-6 w-full lg:min-h-[calc(100vh-215px)]">
           {/* Left Category Sidebar */}
           <div
-            className={`transition-all duration-300 lg:self-stretch ${
-              isSidebarOpen ? "block" : "hidden lg:hidden"
+            className={`lg:self-stretch ${isMobileSidebarOpen ? "block" : "hidden"} ${
+              isDesktopSidebarOpen ? "lg:block" : "lg:hidden"
             }`}
           >
             <Sidebar
-              isOpen={isSidebarOpen}
               selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
+              onSelectCategory={showCategory}
             />
           </div>
 
@@ -143,6 +169,7 @@ export default function Home() {
 
       {/* Global Product Quick View Modal */}
       <ProductQuickViewModal
+        key={quickViewProduct?.id ?? "closed"}
         product={quickViewProduct}
         onClose={() => setQuickViewProduct(null)}
       />
