@@ -24,6 +24,7 @@ import { CartItem } from "@/types";
 import { CURRENCIES, formatCurrency } from "@/utils/currency";
 import Barcode from "@/components/common/Barcode";
 import QRCode from "@/components/common/QRCode";
+import { apiFetch } from "@/lib/api";
 
 export type PaymentMethodType = "qr" | "visa" | "mastercard" | "paypal" | "applepay" | "cod";
 
@@ -35,6 +36,13 @@ interface FormalCheckoutModalProps {
   initialCurrency?: string;
   initialPaymentMethod?: PaymentMethodType;
   onOrderSuccess: (orderId: string) => void;
+}
+
+interface PlacedOrder {
+  id: string;
+  createdAt: string;
+  total: number;
+  items: CartItem[];
 }
 
 export default function FormalCheckoutModal({
@@ -68,7 +76,10 @@ export default function FormalCheckoutModal({
   // Processing & Confirmation state
   const [isProcessing, setIsProcessing] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
-  const [confirmedOrderId, setConfirmedOrderId] = useState("ORD-2026-91184");
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
+  const [orderError, setOrderError] = useState("");
+  // Until the server confirms the order there is no real order number.
+  const confirmedOrderId = placedOrder?.id ?? "PENDING";
 
   // Selected Bank for QR
   const [selectedBank, setSelectedBank] = useState<string>("ABA Mobile");
@@ -136,6 +147,7 @@ export default function FormalCheckoutModal({
       setDiscountPercent(0.1);
       setPromoMessage("10% Welcome Discount Applied!");
     } else {
+      setDiscountPercent(0);
       setPromoMessage("Invalid promo code. Try 'ENJOY20'");
     }
   };
@@ -144,22 +156,45 @@ export default function FormalCheckoutModal({
   const discountAmount = totalPrice * discountPercent;
   const shippingFee = totalPrice > 50 ? 0 : 9.99;
   const taxAmount = (totalPrice - discountAmount) * 0.08;
-  const finalTotalUSD = totalPrice - discountAmount + shippingFee + taxAmount;
+  const estimatedTotal = totalPrice - discountAmount + shippingFee + taxAmount;
+  // After ordering, the cart is cleared, so the receipt uses the server's order.
+  const finalTotalUSD = placedOrder?.total ?? estimatedTotal;
+  const receiptItems = placedOrder?.items ?? [];
 
-  // Process Payment submission
-  const handleProcessPayment = (e?: React.FormEvent) => {
+  // Send the order to the API. Card details never leave the browser.
+  const handleProcessPayment = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (isProcessing || cart.length === 0) return;
     setIsProcessing(true);
+    setOrderError("");
 
-    const randomSuffix = Math.floor(10000 + Math.random() * 90000);
-    const newOrderId = `ORD-2026-${randomSuffix}`;
-
-    setTimeout(() => {
-      setIsProcessing(false);
+    try {
+      const order = await apiFetch<PlacedOrder>("/orders", {
+        body: {
+          email: clientEmail,
+          shippingAddress,
+          paymentMethod,
+          promoCode: discountPercent > 0 ? promoCode : undefined,
+          items: cart.map(({ id, quantity }) => ({ id, quantity })),
+        },
+      });
+      setPlacedOrder(order);
       setIsCompleted(true);
-      setConfirmedOrderId(newOrderId);
-      onOrderSuccess(newOrderId);
-    }, 1200);
+      onOrderSuccess(order.id);
+    } catch (err) {
+      setOrderError((err as Error).message);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleClose = () => {
+    if (isCompleted) {
+      setIsCompleted(false);
+      setPlacedOrder(null);
+    }
+    setOrderError("");
+    onClose();
   };
 
   if (!isOpen) return null;
@@ -191,12 +226,18 @@ export default function FormalCheckoutModal({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {orderError && (
+          <p role="alert" className="bg-rose-50 border-b border-rose-200 px-6 py-2.5 text-xs font-bold text-rose-700 shrink-0">
+            {orderError}
+          </p>
+        )}
 
         {/* Currency & Exchange Rate Ribbon */}
         <div className="bg-slate-50 px-6 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-700 gap-2 shrink-0">
@@ -872,10 +913,10 @@ export default function FormalCheckoutModal({
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
                 <h3 className="text-2xl font-black text-slate-900 tracking-tight">
-                  Payment Authorized & Order Confirmed!
+                  Order Received!
                 </h3>
                 <p className="text-xs text-slate-600 max-w-md mx-auto">
-                  Thank you for shopping with <strong className="text-blue-600">Enjoy-Mart</strong>! Your official invoice, barcode receipt, and exchange ticket have been generated.
+                  Thank you for shopping with <strong className="text-blue-600">Enjoy-Mart</strong>! Your order is saved. Payment is still pending.
                 </p>
               </div>
 
@@ -896,9 +937,9 @@ export default function FormalCheckoutModal({
                     </div>
                   </div>
                   <div className="text-right text-xs text-slate-600 font-semibold">
-                    <div>Date: Nov 22, 2026</div>
+                    <div>Date: {placedOrder && new Date(placedOrder.createdAt).toLocaleDateString()}</div>
                     <div className="text-emerald-600 font-bold uppercase">
-                      {paymentMethod === "cod" ? "COD REGISTERED" : "PAID IN FULL"}
+                      {paymentMethod === "cod" ? "PAY ON DELIVERY" : "PAYMENT PENDING"}
                     </div>
                   </div>
                 </div>
@@ -929,10 +970,10 @@ export default function FormalCheckoutModal({
                 {/* Purchased Items List */}
                 <div className="py-2 space-y-2">
                   <h5 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Purchased Merchandise:
+                    Ordered Items:
                   </h5>
                   <div className="divide-y divide-slate-100">
-                    {cart.map((item) => (
+                    {receiptItems.map((item) => (
                       <div key={item.id} className="py-2 flex items-center justify-between text-xs font-semibold">
                         <div className="flex items-center gap-2">
                           <span className="text-slate-500">x{item.quantity}</span>
@@ -988,7 +1029,7 @@ export default function FormalCheckoutModal({
 
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={handleClose}
                   className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
                 >
                   Done & Back to Shopping

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { apiFetch } from "@/lib/api";
 import { X, Mail, Phone, MapPin, Clock, Send, CheckCircle2, MessageSquare } from "lucide-react";
 
 interface ContactModalProps {
@@ -16,11 +17,24 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     message: "",
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState("");
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSending) return;
+    setIsSending(true);
+    setError("");
+    try {
+      await apiFetch("/contact", { body: formData });
+    } catch (err) {
+      setError((err as Error).message);
+      return;
+    } finally {
+      setIsSending(false);
+    }
     setIsSubmitted(true);
     setTimeout(() => {
       setIsSubmitted(false);
@@ -167,12 +181,19 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 />
               </div>
 
+              {error && (
+                <p role="alert" className="text-xs font-semibold text-rose-600">
+                  {error}
+                </p>
+              )}
+
               <button
                 type="submit"
+                disabled={isSending}
                 className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs shadow-md shadow-blue-500/20 flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-[0.99]"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>Send Message</span>
+                <span>{isSending ? "Sending..." : "Send Message"}</span>
               </button>
             </form>
           )}

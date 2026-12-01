@@ -7,7 +7,8 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useIsClient } from "@/hooks/useIsClient";
-import { featuredProducts } from "@/data/products";
+import { featuredProducts as localProducts } from "@/data/products";
+import { useApiData } from "@/hooks/useApiData";
 import { Product } from "@/types";
 
 const categoryMap: Record<string, string> = {
@@ -37,16 +38,16 @@ export default function FeaturedProducts({
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const isClient = useIsClient();
-  const [userFilter, setUserFilter] = useState<string | null>(null);
+  const featuredProducts = useApiData(
+    "/products?collection=featured&limit=100",
+    localProducts
+  );
   const [sortBy, setSortBy] = useState<
     "featured" | "price-asc" | "price-desc" | "rating"
   >("featured");
 
-  // Derive active filter cleanly without useEffect
-  const activeFilter =
-    userFilter !== null
-      ? userFilter
-      : categoryMap[selectedCategory] || "All";
+  // The selected category is the single source of truth for the filter.
+  const activeFilter = categoryMap[selectedCategory] || "All";
 
   const categories = [
     "All",
@@ -62,15 +63,8 @@ export default function FeaturedProducts({
   ];
 
   const handleFilterClick = (cat: string) => {
-    setUserFilter(cat);
-    if (onSelectCategory) {
-      const foundEntry = Object.entries(categoryMap).find(
-        ([, val]) => val === cat
-      );
-      if (foundEntry) {
-        onSelectCategory(foundEntry[0]);
-      }
-    }
+    const entry = Object.entries(categoryMap).find(([, name]) => name === cat);
+    onSelectCategory?.(entry ? entry[0] : "all");
   };
 
   // Filter and sort products
@@ -85,10 +79,10 @@ export default function FeaturedProducts({
     } else if (sortBy === "price-desc") {
       list.sort((a, b) => b.price - a.price);
     } else if (sortBy === "rating") {
-      list.sort((a, b) => (b.rating || 5) - (a.rating || 5));
+      list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
     }
     return list;
-  }, [activeFilter, sortBy]);
+  }, [featuredProducts, activeFilter, sortBy]);
 
   return (
     <section id="products" className="w-full space-y-6 scroll-mt-24">
@@ -158,6 +152,12 @@ export default function FeaturedProducts({
         })}
       </div>
 
+      {displayedProducts.length === 0 && (
+        <p className="py-10 text-center text-sm text-gray-500">
+          No products in this category yet.
+        </p>
+      )}
+
       {/* Products Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
         {displayedProducts.map((product) => {
@@ -222,7 +222,7 @@ export default function FeaturedProducts({
                       e.preventDefault();
                       onQuickView(product);
                     }}
-                    className="w-7 h-7 rounded-full bg-white/90 text-gray-500 hover:text-blue-600 hover:scale-110 transition-all shadow-xs flex items-center justify-center cursor-pointer opacity-0 group-hover:opacity-100"
+                    className="w-7 h-7 rounded-full bg-white/90 text-gray-500 hover:text-blue-600 hover:scale-110 transition-all shadow-xs flex items-center justify-center cursor-pointer lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100"
                     title="Quick preview"
                   >
                     <Eye className="w-3.5 h-3.5" />
@@ -284,10 +284,10 @@ export default function FeaturedProducts({
                       ))}
                     </div>
                     <span className="text-[10px] text-gray-400 font-bold">
-                      {product.rating || 4.9}
+                      {product.rating ?? "New"}
                     </span>
                     <span className="text-[10px] text-gray-400">
-                      ({product.reviews || 95})
+                      ({product.reviews ?? 0})
                     </span>
                   </div>
 

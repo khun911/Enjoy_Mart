@@ -66,7 +66,7 @@ export default function CategoryNav({
   return (
     <div className="w-full bg-white border-b border-slate-200/80 sticky top-[73px] z-30 backdrop-blur-md bg-white/95 shadow-xs">
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-6">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3 lg:gap-6 min-w-0">
           {/* Formal All Departments Toggle Button */}
           <div className="w-64 shrink-0 hidden lg:block">
             <button
@@ -99,7 +99,7 @@ export default function CategoryNav({
           <button
             type="button"
             onClick={toggleSidebar}
-            className="lg:hidden flex items-center gap-2 bg-slate-900 text-white text-xs font-bold py-2 px-3 rounded-lg my-2 cursor-pointer shadow-xs"
+            className="lg:hidden shrink-0 flex items-center gap-2 bg-slate-900 text-white text-xs font-bold py-2 px-3 rounded-lg my-2 cursor-pointer shadow-xs"
           >
             <Layers className="w-4 h-4 text-amber-400" />
             <span>{t("browseCategories")}</span>
@@ -111,7 +111,7 @@ export default function CategoryNav({
           </button>
 
           {/* Main Navigation Links */}
-          <nav className="flex items-center gap-6 sm:gap-7 overflow-x-auto no-scrollbar py-3 lg:py-0">
+          <nav className="flex min-w-0 items-center gap-6 sm:gap-7 overflow-x-auto no-scrollbar py-3 lg:py-0">
             {navItems.map((item) => {
               const isActive = activeTab === item.name;
               return (

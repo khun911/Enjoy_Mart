@@ -34,8 +34,8 @@ export default function TopBar({ onOpenOrders, onOpenContact }: TopBarProps) {
     <div className="w-full bg-slate-900 text-gray-300 text-xs py-2 border-b border-slate-800">
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-4">
         {/* Left: Contact Info & Notice */}
-        <div className="flex items-center gap-6">
-          <div className="hidden md:flex items-center gap-4 text-gray-400">
+        <div className="flex items-center gap-6 min-w-0">
+          <div className="hidden lg:flex items-center gap-4 text-gray-400">
             <a
               href="tel:+18001234567"
               className="flex items-center gap-1.5 hover:text-white transition"
@@ -54,7 +54,7 @@ export default function TopBar({ onOpenOrders, onOpenContact }: TopBarProps) {
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 text-blue-300 font-medium">
+          <div className="flex items-center gap-1.5 text-blue-300 font-medium min-w-0">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span className="truncate">
               Free delivery on all orders over $50! Use code{" "}
@@ -85,19 +85,19 @@ export default function TopBar({ onOpenOrders, onOpenContact }: TopBarProps) {
               </>
             )}
           </button>
-          <span className="text-gray-700">|</span>
+          <span className="text-gray-700 hidden md:inline">|</span>
           <button
             type="button"
             onClick={onOpenOrders}
-            className="hover:text-white transition cursor-pointer"
+            className="hidden md:inline hover:text-white transition cursor-pointer"
           >
             Track Order
           </button>
-          <span className="text-gray-700">|</span>
+          <span className="text-gray-700 hidden md:inline">|</span>
           <button
             type="button"
             onClick={onOpenContact}
-            className="hover:text-white transition cursor-pointer"
+            className="hidden md:inline hover:text-white transition cursor-pointer"
           >
             Help Center
           </button>
