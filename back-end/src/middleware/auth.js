@@ -1,16 +1,45 @@
-const { readToken } = require('../lib/security');
+const { parseCookies } = require('../lib/cookies');
 const { unauthorized, forbidden } = require('../lib/errors');
 
-function createAuth({ store, config }) {
-  /** Sets req.user when a valid token is sent. A bad token is rejected. */
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+function createAuth({ sessions, config }) {
+  const allowedOrigins = new Set(config.corsOrigins);
+  const { cookieName } = config.session;
+
+  /**
+   * Finds the signed-in user from an `Authorization: Bearer` token (API clients)
+   * or the session cookie (the admin site). Sets req.user, or leaves it empty.
+   */
   function identify(req, res, next) {
     const header = req.get('authorization');
-    if (!header) return next();
-    const [scheme, token] = header.split(' ');
-    const payload = scheme === 'Bearer' && token ? readToken(token, config.tokenSecret) : null;
-    const user = payload && store.data.users.find((u) => u.id === payload.sub);
-    if (!user) return next(unauthorized('Invalid or expired token'));
-    req.user = user;
+    let token;
+    let via;
+
+    if (header) {
+      const [scheme, value] = header.split(' ');
+      if (scheme !== 'Bearer' || !value) return next(unauthorized('Invalid or expired token'));
+      [token, via] = [value, 'bearer'];
+    } else {
+      [token, via] = [parseCookies(req.headers.cookie)[cookieName], 'cookie'];
+    }
+    if (!token) return next();
+
+    const found = sessions.resolve(token);
+    if (!found) {
+      if (via === 'bearer') return next(unauthorized('Invalid or expired token'));
+      sessions.clearCookie(res); // Stale cookie: treat as signed out.
+      return next();
+    }
+
+    // Cookies are sent by the browser automatically, so a request that changes data
+    // must come from one of our own websites (blocks cross-site request forgery).
+    if (via === 'cookie' && !SAFE_METHODS.has(req.method) && !allowedOrigins.has(req.get('origin'))) {
+      return next(forbidden('Request blocked: it did not come from the Enjoy-Mart website'));
+    }
+
+    req.user = found.user;
+    req.sessionToken = token;
     return next();
   }
 

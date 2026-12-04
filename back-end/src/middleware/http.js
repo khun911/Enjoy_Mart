@@ -1,16 +1,46 @@
+const crypto = require('node:crypto');
 const { ApiError, notFound } = require('../lib/errors');
 
-function securityHeaders(req, res, next) {
-  res.set({
-    'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'DENY',
-    'Referrer-Policy': 'no-referrer',
-    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
-    'Cache-Control': 'no-store',
-  });
-  next();
+/** Gives every request an id (returned in X-Request-Id) and logs one line per request. */
+function requestContext({ log }) {
+  return (req, res, next) => {
+    req.id = crypto.randomUUID();
+    res.set('X-Request-Id', req.id);
+    if (log) {
+      const start = process.hrtime.bigint();
+      res.on('finish', () => {
+        console.log(JSON.stringify({
+          time: new Date().toISOString(),
+          id: req.id,
+          method: req.method,
+          path: req.path,
+          status: res.statusCode,
+          ms: Math.round(Number(process.hrtime.bigint() - start) / 1e6),
+          ip: req.ip,
+        }));
+      });
+    }
+    next();
+  };
 }
 
+function securityHeaders({ isProduction }) {
+  return (req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      'Cross-Origin-Resource-Policy': 'same-site',
+      'Cache-Control': 'no-store',
+      ...(isProduction && { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' }),
+    });
+    next();
+  };
+}
+
+/** Only the listed websites may call the API from a browser. Cookies are allowed for them. */
 function cors(origins) {
   const allowed = new Set(origins);
   return (req, res, next) => {
@@ -19,6 +49,7 @@ function cors(origins) {
     if (origin && allowed.has(origin)) {
       res.set({
         'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Credentials': 'true',
         'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Order-Token',
         'Access-Control-Max-Age': '86400',
@@ -59,18 +90,25 @@ const publicCache = (seconds) => (req, res, next) => {
 
 const unknownRoute = (req, res, next) => next(notFound(`No route for ${req.method} ${req.path}`));
 
+const KNOWN_BODY_ERRORS = {
+  'entity.parse.failed': [400, 'Request body is not valid JSON'],
+  'entity.too.large': [413, 'Request body is too large'],
+};
+
 // Express recognises error handlers by their four arguments.
 function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
-  const status = err.status || err.statusCode || 500;
-  if (status >= 500) console.error(err);
+  const [bodyStatus, bodyMessage] = KNOWN_BODY_ERRORS[err.type] || [];
+  const status = bodyStatus || err.status || err.statusCode || 500;
+  if (status >= 500) console.error(req.id, err);
   res.set('Cache-Control', 'no-store');
   return res.status(status).json({
     error: {
-      message: status >= 500 ? 'Something went wrong' : err.message,
+      message: status >= 500 ? 'Something went wrong' : bodyMessage || err.message,
       details: err.details,
+      requestId: req.id,
     },
   });
 }
 
-module.exports = { securityHeaders, cors, rateLimit, publicCache, unknownRoute, errorHandler };
+module.exports = { requestContext, securityHeaders, cors, rateLimit, publicCache, unknownRoute, errorHandler };

@@ -1,0 +1,15 @@
+# Local PostgreSQL for development:  docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: enjoymart
+      POSTGRES_PASSWORD: enjoymart
+      POSTGRES_DB: enjoymart
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - enjoymart-data:/var/lib/postgresql/data
+volumes:
+  enjoymart-data:

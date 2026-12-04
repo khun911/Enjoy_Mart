@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "api": "npm --prefix back-end start",
+    "api:dev": "npm --prefix back-end run dev"
   },
   "dependencies": {
     "lucide-react": "^1.75.0",
