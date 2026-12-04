@@ -21,21 +21,7 @@ function safeEqual(a, b) {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
-const sign = (body, secret) => crypto.createHmac('sha256', secret).update(body).digest('base64url');
+const sha256 = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
+const randomToken = (bytes = 32) => crypto.randomBytes(bytes).toString('base64url');
 
-/** Signed, expiring login token: base64url(payload).signature */
-function createToken(payload, secret, ttlSeconds) {
-  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
-  const body = Buffer.from(JSON.stringify({ ...payload, exp })).toString('base64url');
-  return `${body}.${sign(body, secret)}`;
-}
-
-function readToken(token, secret) {
-  const [body, signature, extra] = String(token).split('.');
-  if (!body || !signature || extra !== undefined) return null;
-  if (!safeEqual(signature, sign(body, secret))) return null;
-  const payload = JSON.parse(Buffer.from(body, 'base64url').toString());
-  return payload.exp > Date.now() / 1000 ? payload : null;
-}
-
-module.exports = { hashPassword, verifyPassword, safeEqual, createToken, readToken };
+module.exports = { hashPassword, verifyPassword, safeEqual, sha256, randomToken };

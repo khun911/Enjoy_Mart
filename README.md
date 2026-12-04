@@ -5,8 +5,16 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 Start the API first (see [back-end/README.md](back-end/README.md)):
 
 ```bash
-cd back-end && npm install && npm run dev
+cd back-end
+npm install
+npm start            # API on http://localhost:7600 (use `npm run dev` to auto-restart)
 ```
+
+The API stores data in PostgreSQL when `DATABASE_URL` is set (see `back-end/.env.example`;
+`docker compose up -d` in `back-end` starts one). Without it, a JSON file is used.
+
+The admin dashboard is at [http://localhost:3000/admin](http://localhost:3000/admin). Create the
+admin account by setting `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first API start.
 
 Then, in a second terminal at the project root, run the website:
 

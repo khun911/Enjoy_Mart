@@ -1,6 +1,6 @@
 const { loadConfig } = require('./config');
 const { createApp } = require('./app');
-const { createUser } = require('./routes/auth');
+const { createUser } = require('./services/users');
 
 async function ensureAdmin(store, { email, password }) {
   if (!email || !password) return;
@@ -18,18 +18,28 @@ async function ensureAdmin(store, { email, password }) {
 
 async function main() {
   const config = loadConfig();
-  const { app, store } = createApp(config);
+  const { app, store } = await createApp(config);
   await ensureAdmin(store, config.admin);
 
   const server = app.listen(config.port, (error) => {
     if (error) throw error;
-    console.log(`Server running on http://localhost:${config.port}`);
+    console.log(`Server running on http://localhost:${config.port} (${store.kind === 'postgres' ? 'PostgreSQL' : 'JSON file'} storage)`);
   });
+  server.requestTimeout = 30_000;
 
   for (const signal of ['SIGINT', 'SIGTERM']) {
-    process.once(signal, () => server.close(() => process.exit(0)));
+    process.once(signal, () => {
+      // Finish saving before the process stops.
+      server.close(() => store.close().catch((e) => console.error(e.message)).finally(() => process.exit(0)));
+    });
   }
 }
+
+// A stray error should stop the process loudly, so the process manager can restart it.
+process.on('unhandledRejection', (error) => {
+  console.error(error);
+  process.exit(1);
+});
 
 main().catch((error) => {
   console.error(error.message);

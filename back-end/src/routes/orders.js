@@ -1,15 +1,15 @@
 const { Router } = require('express');
 const { publicOrder } = require('../services/orders');
 
-function orderRoutes({ store, orders, auth, writeLimit }) {
+function orderRoutes({ store, orders, auth, limits }) {
   const router = Router();
 
   router.post('/quote', (req, res) => res.json({ data: orders.quote(req.body) }));
 
-  router.post('/', writeLimit, (req, res) => {
-    const order = orders.create(req.body, req.user);
+  router.post('/', limits.write, (req, res) => {
+    const { order, accessToken } = orders.create(req.body, req.user);
     // The access token is returned once, so guests can look the order up later.
-    res.status(201).json({ data: { ...publicOrder(order), accessToken: order.accessToken } });
+    res.status(201).json({ data: { ...publicOrder(order), accessToken } });
   });
 
   router.get('/mine', auth.requireUser, (req, res) => {
