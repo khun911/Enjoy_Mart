@@ -1,51 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Enjoy-Mart
 
-## Getting Started
+Online store with an admin dashboard, built in three clear parts.
 
-Start the API first (see [back-end/README.md](back-end/README.md)):
-
-```bash
-cd back-end
-npm install
-npm start            # API on http://localhost:7600 (use `npm run dev` to auto-restart)
+```
+Enjoy_Mart/
+├── frontend/                 Next.js website
+│   └── src/
+│       ├── app/              Pages: / (shop) and /admin (dashboard)
+│       ├── features/
+│       │   ├── storefront/   Homepage and shop: components, product data
+│       │   └── admin/        Admin dashboard: screens, sign-in, API session
+│       └── shared/           Code used by both: API client, hooks, context, types
+├── backend/                  Express API: routes, services, security, tests
+├── database/                 PostgreSQL: schema, starter data, Docker, import script
+└── package.json              Shortcuts to run everything from this folder
 ```
 
-The API stores data in PostgreSQL when `DATABASE_URL` is set (see `back-end/.env.example`;
-`docker compose up -d` in `back-end` starts one). Without it, a JSON file is used.
+Each folder has its own README or `package.json`: [backend](backend/README.md), [database](database/README.md).
 
-The admin dashboard is at [http://localhost:3000/admin](http://localhost:3000/admin). Create the
-admin account by setting `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first API start.
+## Run it (first time)
 
-Then, in a second terminal at the project root, run the website:
+You need Node.js 20+ and Docker (for PostgreSQL).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. `npm run install:all`
+2. `npm run db:up` &nbsp;(starts PostgreSQL)
+3. `cp backend/.env.example backend/.env` and set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (10+ characters)
+4. `npm --prefix backend run start:env` &nbsp;(API on http://localhost:7600)
+5. In a second terminal: `npm run dev` &nbsp;(website on http://localhost:3000)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The admin dashboard is at http://localhost:3000/admin. Sign in with the email and password from step 3.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+No Docker? Leave `DATABASE_URL` empty in `backend/.env` and the API stores data in a JSON file instead (demo only).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Commands (run from this folder)
 
-## Learn More
+| Command | What it does |
+|---|---|
+| `npm run dev` | Website in development mode |
+| `npm run api` / `npm run api:dev` | API (`api:dev` restarts on changes) |
+| `npm run db:up` / `db:down` | Start / stop local PostgreSQL |
+| `npm run build` | Production build of the website |
+| `npm run lint` | Check the website code |
+| `npm test` | API tests (set `TEST_DATABASE_URL` to test on PostgreSQL) |
 
-To learn more about Next.js, take a look at the following resources:
+## What is real and what is sample
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# Enjoy_Mart
+The shop, orders, stock, customers, messages, reviews, sign-in and the dashboard overview all use the real API and database.
+The Warehouses, Suppliers, Purchase Orders, Shipments, Tracking, Reports, Cash Flow, Roles and Settings pages in the dashboard
+are demo screens with sample data and are labelled that way. No payment provider is connected yet.

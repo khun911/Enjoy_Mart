@@ -1,29 +1,18 @@
 {
   "name": "enjoy-mart",
-  "version": "0.1.0",
   "private": true,
+  "description": "Enjoy-Mart: online store (frontend), Express API (backend) and PostgreSQL (database)",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "api": "npm --prefix back-end start",
-    "api:dev": "npm --prefix back-end run dev"
-  },
-  "dependencies": {
-    "lucide-react": "^1.75.0",
-    "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "install:all": "npm --prefix frontend install && npm --prefix backend install",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix frontend run start",
+    "lint": "npm --prefix frontend run lint",
+    "api": "npm --prefix backend start",
+    "api:dev": "npm --prefix backend run dev",
+    "test": "npm --prefix backend test",
+    "db:up": "docker compose -f database/docker-compose.yml up -d",
+    "db:down": "docker compose -f database/docker-compose.yml down",
+    "db:import": "npm --prefix backend run db:import --"
   }
 }
